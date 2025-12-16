@@ -38,6 +38,9 @@ app.use(urlencoded({ extended: true }));
 app.use(express.json());
 app.use(correlationIdMiddleware);
 
+// Apply the global API rate limiter to all /api routes
+app.use('/api', apiRateLimiter);
+
 app.use((req, res, next) => {
   const start = Date.now();
   res.on("finish", () => {
