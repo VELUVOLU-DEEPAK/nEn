@@ -1,62 +1,55 @@
-import { startTracing } from "./utils/tracing";
-startTracing();
+import express from 'express';
+import dotenv from 'dotenv';
+import cors from 'cors';
+import cookieParser from 'cookie-parser';
+import { logger } from './utils/logger';
+import { correlationIdMiddleware } from './middlewares/correlationId.middleware';
+import { errorHandler } from './middlewares/error.middleware';
+import { apiRateLimiter } from './middlewares/rateLimiter.middleware';
 
-import cookieParser from "cookie-parser";
-import express, { urlencoded } from "express";
-import cors from "cors";
-import { httpRequestCounter, httpRequestDuration } from "./utils/metrics";
-import { correlationIdMiddleware } from "./middlewares/correlationId.middleware";
-import logger from "./utils/logger";
+// Import routes
+import authRoutes from './routes/auth.routes';
+import workflowRoutes from './routes/workflow.routes';
+import triggerRoutes from './routes/triggers.routes';
+import credRoutes from './routes/cred.routes';
+import webhookRoutes from './routes/webhook.routes';
+import metricsRoutes from './routes/metrics.routes';
+
+dotenv.config();
 
 const app = express();
-const PORT = process.env.BACKEND_PORT || 3000
+const PORT = process.env.PORT || 3000;
 
-const allowedOrigins = [
-  "http://localhost:5173",
-  "http://nen.jagjeevan.me",
-  "https://nen.jagjeevan.me",
-  process.env.FRONTEND_URL
-].filter(Boolean);
-
-app.use(
-  cors({
-    origin: (origin, callback) => {
-      if (!origin || allowedOrigins.includes(origin)) {
-        callback(null, true);
-      } else {
-        callback(new Error("Not allowed by CORS"));
-      }
-    },
-    credentials: true,
-    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization"],
-  })
-);
-
-app.use(cookieParser());
-app.use(urlencoded({ extended: true }));
+// Middleware setup
+app.use(cors({
+  origin: process.env.CORS_ORIGIN,
+  credentials: true
+}));
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+app.use(cookieParser());
 app.use(correlationIdMiddleware);
 
-app.use((req, res, next) => {
-  const start = Date.now();
-  res.on("finish", () => {
-    const duration = (Date.now() - start) / 1000;
-    httpRequestCounter.inc({ method: req.method, route: req.path, status_code: res.statusCode });
-    httpRequestDuration.observe({ method: req.method, route: req.path, status_code: res.statusCode }, duration);
-  });
-  next();
+// Apply general API rate limiter to all incoming requests before route handlers
+app.use(apiRateLimiter);
+
+// Route handlers
+app.use('/api/v1/auth', authRoutes);
+app.use('/api/v1/workflow', workflowRoutes);
+app.use('/api/v1/trigger', triggerRoutes);
+app.use('/api/v1/cred', credRoutes);
+app.use('/api/v1/webhook', webhookRoutes);
+app.use('/api/v1/metrics', metricsRoutes);
+
+// Health check endpoint (common for backend services)
+app.get('/health', (req, res) => {
+  res.status(200).json({ message: 'Backend service is healthy' });
 });
 
-import v1 from "./routes"
-import metricsRouter from "./routes/metrics.routes";
-import { errorHandler } from "./middlewares/error.middleware";
-
-app.use("/api/v1", v1);
-app.use("/", metricsRouter);
-
+// Error handling middleware should be the last middleware
 app.use(errorHandler);
 
 app.listen(PORT, () => {
-  logger.info(`Backend server listening on port ${PORT}`);
+  logger.info(`Server is running on port ${PORT}`);
+  logger.info(`CORS_ORIGIN: ${process.env.CORS_ORIGIN}`);
 });
