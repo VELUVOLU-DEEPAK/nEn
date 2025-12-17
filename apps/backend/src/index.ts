@@ -6,6 +6,7 @@ import express, { urlencoded } from "express";
 import cors from "cors";
 import { httpRequestCounter, httpRequestDuration } from "./utils/metrics";
 import { correlationIdMiddleware } from "./middlewares/correlationId.middleware";
+import { standardRateLimiter } from "./middlewares/rateLimiter.middleware";
 import logger from "./utils/logger";
 
 const app = express();
@@ -37,6 +38,9 @@ app.use(cookieParser());
 app.use(urlencoded({ extended: true }));
 app.use(express.json());
 app.use(correlationIdMiddleware);
+
+// Apply standard rate limit to all /api/v1 routes
+app.use("/api/v1", standardRateLimiter);
 
 app.use((req, res, next) => {
   const start = Date.now();
