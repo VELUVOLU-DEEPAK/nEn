@@ -7,6 +7,7 @@ import cors from "cors";
 import { httpRequestCounter, httpRequestDuration } from "./utils/metrics";
 import { correlationIdMiddleware } from "./middlewares/correlationId.middleware";
 import logger from "./utils/logger";
+import rateLimit from "express-rate-limit";
 
 const app = express();
 const PORT = process.env.BACKEND_PORT || 3000
@@ -38,6 +39,23 @@ app.use(urlencoded({ extended: true }));
 app.use(express.json());
 app.use(correlationIdMiddleware);
 
+const authLimiter = rateLimit({
+  windowMs: 5 * 60 * 1000, // 5 minutes
+  max: 10, // Limit each IP to 10 requests per windowMs for auth routes
+  message: "Too many authentication attempts from this IP, please try again after 5 minutes",
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+const apiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 100, // Limit each IP to 100 requests per windowMs
+  message: "Too many requests from this IP, please try again after 15 minutes",
+  standardHeaders: true,
+  legacyHeaders: false,
+  skip: (req) => req.path.startsWith("/api/v1/auth"), // Skip if it's an auth route, as authLimiter handles it
+});
+
 app.use((req, res, next) => {
   const start = Date.now();
   res.on("finish", () => {
@@ -52,7 +70,8 @@ import v1 from "./routes"
 import metricsRouter from "./routes/metrics.routes";
 import { errorHandler } from "./middlewares/error.middleware";
 
-app.use("/api/v1", v1);
+app.use("/api/v1/auth", authLimiter); // Apply stricter limit to auth routes
+app.use("/api/v1", apiLimiter, v1); // Apply general limit to all other v1 routes (skip handles /auth)
 app.use("/", metricsRouter);
 
 app.use(errorHandler);
