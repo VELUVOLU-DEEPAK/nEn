@@ -5,6 +5,7 @@ import dotenv from "dotenv";
 import type { decodedUser } from "../../types";
 
 dotenv.config();
+import { apiRateLimiter, authRateLimiter } from "./rateLimiter.middleware";
 export const isLoggedIn = async (
   req: Request,
   res: Response,
@@ -24,3 +25,5 @@ export const isLoggedIn = async (
     throw new CustomError(401, "Invalid or expired token");
   }
 };
+
+export { apiRateLimiter, authRateLimiter };
