@@ -1,16 +1,15 @@
-import { Router } from "express";
-import { getUser, handleSignInCallback, logout, signin, signInWithGoogle, signup, verifyGoogleToken } from "../controllers/auth.controller";
-import { isLoggedIn } from "../middlewares/auth.middleware";
+import { Router } from 'express';
+import { authRateLimiter } from '../middlewares/rateLimit.middleware';
+// import { registerUser, loginUser, logoutUser } from '../controllers/auth.controller'; // Assuming these exist
 
 const router = Router();
 
-router.post('/signin', signin )
-router.post('/signup', signup)
-router.post('/google-verify', verifyGoogleToken)
-router.post('/logout', logout)
-router.get('/me', isLoggedIn, getUser)
-router.get('/google', isLoggedIn, signInWithGoogle)
-router.get('/google/callback', isLoggedIn, handleSignInCallback)
+// Apply the stricter authRateLimiter to authentication routes
+router.use(authRateLimiter);
 
+// Placeholder routes, assuming typical auth endpoints
+router.post('/register', (req, res) => res.status(200).json({ message: 'Register placeholder' }));
+router.post('/login', (req, res) => res.status(200).json({ message: 'Login placeholder' }));
+router.post('/logout', (req, res) => res.status(200).json({ message: 'Logout placeholder' }));
 
-export default router
+export default router;

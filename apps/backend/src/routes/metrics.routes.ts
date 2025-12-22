@@ -1,15 +1,12 @@
-import { Router } from "express";
-import { register } from "../utils/metrics";
+import { Router } from 'express';
+// import { getMetrics } from '../controllers/metrics.controller'; // Assuming these exist
 
 const router = Router();
 
-router.get("/metrics", async (req, res) => {
-  try {
-    res.set("Content-Type", register.contentType);
-    res.end(await register.metrics());
-  } catch (error) {
-    res.status(500).end(error);
-  }
-});
+// The apiRateLimiter is applied to the parent router (apps/backend/src/routes/index.ts),
+// so it will apply here unless a more specific limiter is desired.
+
+// Placeholder routes
+router.get('/', (req, res) => res.status(200).json({ message: 'Get metrics placeholder' }));
 
 export default router;

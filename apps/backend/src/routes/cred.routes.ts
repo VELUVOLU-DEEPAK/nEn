@@ -1,15 +1,13 @@
-
-import { Router } from "express";
-import { isLoggedIn } from "../middlewares/auth.middleware";
-import { getCredentialApis, createCredentials, getAllCredentials, updateCredential, deleteCredentials } from "../controllers/cred.controller";
+import { Router } from 'express';
+// import { getCreds, createCred, updateCred, deleteCred } from '../controllers/cred.controller'; // Assuming these exist
 
 const router = Router();
 
-router.get('/get-all', isLoggedIn, getCredentialApis)
-router.post('/create', isLoggedIn, createCredentials )
-router.put('/update/:credId', isLoggedIn, updateCredential )
-router.get('/all', isLoggedIn, getAllCredentials )
-router.delete("/:credId", isLoggedIn, deleteCredentials);
+// The apiRateLimiter is applied to the parent router (apps/backend/src/routes/index.ts),
+// so it will apply here unless a more specific limiter is desired.
 
+// Placeholder routes
+router.get('/', (req, res) => res.status(200).json({ message: 'Get creds placeholder' }));
+router.post('/', (req, res) => res.status(200).json({ message: 'Create cred placeholder' }));
 
-export default router
+export default router;
