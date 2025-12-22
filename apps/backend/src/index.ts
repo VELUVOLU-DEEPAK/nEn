@@ -48,11 +48,12 @@ app.use((req, res, next) => {
   next();
 });
 
-import v1 from "./routes"
+import v1 from "./routes";
 import metricsRouter from "./routes/metrics.routes";
 import { errorHandler } from "./middlewares/error.middleware";
+import rateLimiter from "./middlewares/rateLimiter.middleware";
 
-app.use("/api/v1", v1);
+app.use("/api/v1", rateLimiter, v1);
 app.use("/", metricsRouter);
 
 app.use(errorHandler);
