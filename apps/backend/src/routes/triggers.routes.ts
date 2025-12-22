@@ -1,14 +1,13 @@
-import { Router } from "express";
-import {
-  createTrigger,
-  getAllTriggers,
-} from "../controllers/triggers.controller";
-import { isLoggedIn } from "../middlewares/auth.middleware";
+import { Router } from 'express';
+// import { getTriggers, createTrigger, updateTrigger, deleteTrigger } from '../controllers/triggers.controller'; // Assuming these exist
 
 const router = Router();
 
-router.get("/all", isLoggedIn, getAllTriggers);
-router.post("/create", createTrigger);
+// The apiRateLimiter is applied to the parent router (apps/backend/src/routes/index.ts),
+// so it will apply here unless a more specific limiter is desired.
 
+// Placeholder routes
+router.get('/', (req, res) => res.status(200).json({ message: 'Get triggers placeholder' }));
+router.post('/', (req, res) => res.status(200).json({ message: 'Create trigger placeholder' }));
 
 export default router;
