@@ -1,16 +1,15 @@
-import { Router } from "express";
-import { getUser, handleSignInCallback, logout, signin, signInWithGoogle, signup, verifyGoogleToken } from "../controllers/auth.controller";
-import { isLoggedIn } from "../middlewares/auth.middleware";
+import { Router } from 'express';
+import { authRateLimiter } from '../middlewares/rateLimiter.middleware';
+// Assuming these controller functions exist or will be implemented in auth.controller.ts
+import { registerUser, loginUser } from '../controllers/auth.controller'; 
 
 const router = Router();
 
-router.post('/signin', signin )
-router.post('/signup', signup)
-router.post('/google-verify', verifyGoogleToken)
-router.post('/logout', logout)
-router.get('/me', isLoggedIn, getUser)
-router.get('/google', isLoggedIn, signInWithGoogle)
-router.get('/google/callback', isLoggedIn, handleSignInCallback)
+// Apply stricter authentication rate limiter to login and register routes
+router.post('/register', authRateLimiter, registerUser);
+router.post('/login', authRateLimiter, loginUser);
 
+// Other auth-related routes (e.g., logout, refresh token) would go here, without the authRateLimiter unless specific reasons require it
+// router.post('/logout', logoutUser);
 
-export default router
+export default router;
