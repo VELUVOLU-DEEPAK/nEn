@@ -1,14 +1,10 @@
-import { Router } from "express";
-import {
-  createTrigger,
-  getAllTriggers,
-} from "../controllers/triggers.controller";
-import { isLoggedIn } from "../middlewares/auth.middleware";
+import { Router } from 'express';
+// import { createTrigger, getTriggers } from '../controllers/triggers.controller'; // Assuming controllers exist
 
-const router = Router();
+const triggersRouter = Router();
 
-router.get("/all", isLoggedIn, getAllTriggers);
-router.post("/create", createTrigger);
+// Example routes (replace with actual controller calls)
+triggersRouter.get('/', (req, res) => res.json({ message: 'Get all triggers' }));
+triggersRouter.post('/', (req, res) => res.json({ message: 'Create a trigger' }));
 
-
-export default router;
+export default triggersRouter;

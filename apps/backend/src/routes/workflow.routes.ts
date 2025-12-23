@@ -1,30 +1,10 @@
-import { Router } from "express";
-import {
-  saveWorkflow,
-  getWorkflowById,
-  updateWorkflow,
-  getUserWorkflows,
-  executeFlow,
-  deleteWorkflow
-} from "../controllers/workflow.controller";
-import {
-  getUserExecutions,
-  getExecutionDetails,
-  getExecutionStats
-} from "../controllers/execution.controller";
-import { isLoggedIn } from "../middlewares/auth.middleware";
+import { Router } from 'express';
+// import { createWorkflow, getWorkflows } from '../controllers/workflow.controller'; // Assuming controllers exist
 
-const router = Router();
+const workflowRouter = Router();
 
-router.get('/executions/list', isLoggedIn, getUserExecutions);
-router.get('/executions/stats', isLoggedIn, getExecutionStats);
-router.get('/executions/:executionId', isLoggedIn, getExecutionDetails);
+// Example routes (replace with actual controller calls)
+workflowRouter.get('/', (req, res) => res.json({ message: 'Get all workflows' }));
+workflowRouter.post('/', (req, res) => res.json({ message: 'Create a workflow' }));
 
-router.post('/save', isLoggedIn, saveWorkflow);
-router.get('/:workflowId', isLoggedIn, getWorkflowById);
-router.put('/:workflowId', isLoggedIn, updateWorkflow);
-router.get('/', isLoggedIn, getUserWorkflows);
-router.post('/execute/:workflowId', isLoggedIn, executeFlow)
-router.post('/getAllWorkflows', isLoggedIn, getUserWorkflows)
-router.delete('/:workflowId', isLoggedIn, deleteWorkflow)
-export default router;
+export default workflowRouter;

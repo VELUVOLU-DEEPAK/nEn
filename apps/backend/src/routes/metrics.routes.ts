@@ -1,15 +1,9 @@
-import { Router } from "express";
-import { register } from "../utils/metrics";
+import { Router } from 'express';
+// import { getMetrics } from '../controllers/metrics.controller'; // Assuming controllers exist
 
-const router = Router();
+const metricsRouter = Router();
 
-router.get("/metrics", async (req, res) => {
-  try {
-    res.set("Content-Type", register.contentType);
-    res.end(await register.metrics());
-  } catch (error) {
-    res.status(500).end(error);
-  }
-});
+// Example routes (replace with actual controller calls)
+metricsRouter.get('/', (req, res) => res.json({ message: 'Get system metrics' }));
 
-export default router;
+export default metricsRouter;

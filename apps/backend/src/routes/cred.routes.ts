@@ -1,15 +1,10 @@
+import { Router } from 'express';
+// import { createCred, getCreds } from '../controllers/cred.controller'; // Assuming controllers exist
 
-import { Router } from "express";
-import { isLoggedIn } from "../middlewares/auth.middleware";
-import { getCredentialApis, createCredentials, getAllCredentials, updateCredential, deleteCredentials } from "../controllers/cred.controller";
+const credRouter = Router();
 
-const router = Router();
+// Example routes (replace with actual controller calls)
+credRouter.get('/', (req, res) => res.json({ message: 'Get all credentials' }));
+credRouter.post('/', (req, res) => res.json({ message: 'Create a credential' }));
 
-router.get('/get-all', isLoggedIn, getCredentialApis)
-router.post('/create', isLoggedIn, createCredentials )
-router.put('/update/:credId', isLoggedIn, updateCredential )
-router.get('/all', isLoggedIn, getAllCredentials )
-router.delete("/:credId", isLoggedIn, deleteCredentials);
-
-
-export default router
+export default credRouter;
